@@ -1,0 +1,17 @@
+{
+  "name": "yearlens-studio",
+  "version": "1.0.0",
+  "description": "YearLens Studio — an offline-first, privacy-safe year-in-review reflection, Q&A, planning, and story studio.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node test.js",
+    "lint": "node scripts/lint.js",
+    "start": "node --version"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

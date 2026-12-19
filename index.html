@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="YearLens Studio — turn your messy year notes into an honest, evidence-backed reflection, interactive Q&amp;A, realistic next-year plan, and privacy-safe shareable story.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'">
+  <title>YearLens Studio — Honest Year-in-Review Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to workspace</a>
+
+  <header class="site-header" role="banner">
+    <div class="site-header__brand">
+      <span class="brand-mark" aria-hidden="true">YL</span>
+      <div>
+        <h1 class="site-title">YearLens Studio</h1>
+        <p class="site-tagline">Honest, evidence-backed year reflection — offline-first, privacy-safe.</p>
+      </div>
+    </div>
+
+    <div class="site-header__actions" aria-label="Dataset and AI settings">
+      <div class="demo-loader" role="group" aria-label="Demo dataset loader">
+        <span class="demo-loader__label" id="demo-label">Demo data</span>
+        <button type="button" id="btn-demo-personal" class="btn btn--ghost" aria-describedby="demo-label">Personal Year</button>
+        <button type="button" id="btn-demo-team" class="btn btn--ghost" aria-describedby="demo-label">Team Year</button>
+      </div>
+      <div class="ai-settings">
+        <span id="ai-mode-badge" class="badge badge--offline" aria-live="polite">Offline engine</span>
+        <button type="button" id="btn-open-api-key" class="btn btn--secondary" aria-haspopup="dialog" aria-controls="api-key-dialog">Gemini API Key</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="workspace" tabindex="-1">
+    <!-- Screen-reader live announcements -->
+    <div id="live-region" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- WAI-ARIA tablist -->
+    <div class="tabbar">
+      <div class="tablist" role="tablist" aria-label="YearLens workflows">
+        <button type="button" class="tab" id="tab-import" role="tab" aria-selected="true" aria-controls="panel-import" tabindex="0">
+          <span class="tab__step" aria-hidden="true">1</span> Import &amp; Privacy
+        </button>
+        <button type="button" class="tab" id="tab-insights" role="tab" aria-selected="false" aria-controls="panel-insights" tabindex="-1">
+          <span class="tab__step" aria-hidden="true">2</span> Insights &amp; Evidence
+        </button>
+        <button type="button" class="tab" id="tab-ask" role="tab" aria-selected="false" aria-controls="panel-ask" tabindex="-1">
+          <span class="tab__step" aria-hidden="true">3</span> Ask &amp; Challenge
+        </button>
+        <button type="button" class="tab" id="tab-plan" role="tab" aria-selected="false" aria-controls="panel-plan" tabindex="-1">
+          <span class="tab__step" aria-hidden="true">4</span> Next-Year Plan
+        </button>
+        <button type="button" class="tab" id="tab-story" role="tab" aria-selected="false" aria-controls="panel-story" tabindex="-1">
+          <span class="tab__step" aria-hidden="true">5</span> Shareable Story
+        </button>
+      </div>
+    </div>
+
+    <!-- Panel 1: Import & Privacy -->
+    <section class="panel" id="panel-import" role="tabpanel" aria-labelledby="tab-import" tabindex="0">
+      <div class="panel__header">
+        <h2>Import &amp; Privacy</h2>
+        <p class="panel__lead">Paste messy notes, upload a file, or load a demo year. Every entry gets an evidence ID (<code>ev-001</code>…), and anything marked Private is stripped from the shareable story.</p>
+      </div>
+
+      <div class="grid grid--2">
+        <article class="card" aria-labelledby="import-card-title">
+          <h3 id="import-card-title">Add your evidence</h3>
+
+          <label class="field" for="import-text">
+            <span class="field__label">Paste notes, CSV/TSV, JSON, or Markdown</span>
+            <textarea id="import-text" class="input input--textarea" rows="10" spellcheck="true"
+              placeholder="Example:&#10;2024-02-03 | Work sprint, shipped onboarding redesign, energized&#10;- 2024-03-22: Newsletter issue 2 shipped, grateful, 40 subscribers&#10;or paste CSV: date,text,category,hours,amount,tags,private"></textarea>
+          </label>
+
+          <div class="field-row">
+            <label class="field" for="import-file">
+              <span class="field__label">Or upload a file (.csv, .tsv, .json, .txt, .md)</span>
+              <input id="import-file" class="input input--file" type="file" accept=".csv,.tsv,.json,.txt,.md,text/csv,text/plain,application/json" aria-describedby="import-file-hint">
+              <span id="import-file-hint" class="field__hint">Files are read locally in your browser and never uploaded.</span>
+            </label>
+          </div>
+
+          <div class="field-row field-row--compact">
+            <label class="field" for="import-format">
+              <span class="field__label">Format</span>
+              <select id="import-format" class="input">
+                <option value="">Auto-detect</option>
+                <option value="notes">Freeform notes</option>
+                <option value="markdown">Markdown</option>
+                <option value="csv">CSV</option>
+                <option value="tsv">TSV</option>
+                <option value="json">JSON</option>
+              </select>
+            </label>
+            <label class="field" for="import-year">
+              <span class="field__label">Default year</span>
+              <input id="import-year" class="input" type="number" inputmode="numeric" min="1970" max="2100" value="2024">
+            </label>
+          </div>
+
+          <div class="button-row">
+            <button type="button" id="btn-ingest" class="btn btn--primary">Ingest evidence</button>
+            <button type="button" id="btn-clear-import" class="btn btn--ghost">Clear inputs</button>
+          </div>
+
+          <div id="import-feedback" class="feedback" role="status" aria-live="polite"></div>
+        </article>
+
+        <article class="card" aria-labelledby="privacy-card-title">
+          <h3 id="privacy-card-title">Privacy controls</h3>
+          <p class="field__hint">Mark entries as Private in your data (a <code>private</code> column or <code>private</code> tag). You can also add extra private tags, keywords, or entry IDs here. Private items stay available for your personal reflection and are redacted from the Shareable Story.</p>
+
+          <label class="field" for="privacy-tags">
+            <span class="field__label">Private tags (comma-separated)</span>
+            <input id="privacy-tags" class="input" type="text" value="private" placeholder="private, sensitive">
+          </label>
+          <label class="field" for="privacy-keywords">
+            <span class="field__label">Private keywords to redact everywhere</span>
+            <input id="privacy-keywords" class="input" type="text" placeholder="e.g., therapy, salary, diagnosis">
+          </label>
+          <label class="field" for="privacy-ids">
+            <span class="field__label">Private entry IDs (comma-separated, e.g., ev-004)</span>
+            <input id="privacy-ids" class="input" type="text" placeholder="ev-004, ev-010">
+          </label>
+
+          <div class="button-row">
+            <button type="button" id="btn-apply-privacy" class="btn btn--secondary">Apply privacy rules</button>
+          </div>
+
+          <div id="privacy-audit-preview" class="audit-box" role="status" aria-live="polite">
+            <span class="badge badge--private">Private: 0</span>
+            <span class="badge badge--public">Shareable: 0</span>
+          </div>
+
+          <div id="thin-evidence-summary" class="thin-summary" aria-live="polite"></div>
+        </article>
+      </div>
+
+      <article class="card card--wide" aria-labelledby="entries-card-title">
+        <div class="card__header-row">
+          <h3 id="entries-card-title">Evidence entries <span id="entries-count" class="count-pill">0</span></h3>
+          <p class="field__hint">Tip: toggle an entry's Privacy from its row. IDs are cited by every insight.</p>
+        </div>
+        <div id="entries-list" class="entries-list" aria-live="polite"></div>
+      </article>
+    </section>
+
+    <!-- Panel 2: Insights & Evidence -->
+    <section class="panel" id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" tabindex="0" hidden>
+      <div class="panel__header">
+        <h2>Insights &amp; Evidence</h2>
+        <p class="panel__lead">Patterns, peak and drain months, turning points, and blind spots — every claim cites evidence IDs and admits when evidence is thin.</p>
+      </div>
+
+      <div class="grid grid--3">
+        <article class="card stat-card">
+          <h3>Insight confidence</h3>
+          <div id="confidence-summary" class="badge-row" aria-live="polite"></div>
+        </article>
+        <article class="card stat-card">
+          <h3>Evidence coverage</h3>
+          <div id="evidence-coverage" class="coverage" aria-live="polite"></div>
+        </article>
+        <article class="card stat-card">
+          <h3>Quick summary</h3>
+          <div id="insights-summary" class="summary-text" aria-live="polite"></div>
+        </article>
+      </div>
+
+      <div class="button-row">
+        <button type="button" id="btn-refresh-insights" class="btn btn--primary">Re-analyze year</button>
+      </div>
+
+      <div id="insights-list" class="insights-list" aria-live="polite"></div>
+
+      <article class="card card--wide" aria-labelledby="blindspots-title">
+        <h3 id="blindspots-title">Possible blind spots &amp; thin evidence</h3>
+        <div id="blind-spots-list" class="blindspots" aria-live="polite"></div>
+      </article>
+    </section>
+
+    <!-- Panel 3: Ask & Challenge -->
+    <section class="panel" id="panel-ask" role="tabpanel" aria-labelledby="tab-ask" tabindex="0" hidden>
+      <div class="panel__header">
+        <h2>Ask &amp; Challenge</h2>
+        <p class="panel__lead">Ask questions grounded in your evidence. Challenge any conclusion — Disagree, Add Context, or Adjust Weight — and the synthesis and next-year plan update immediately.</p>
+      </div>
+
+      <div class="grid grid--2">
+        <article class="card" aria-labelledby="qa-title">
+          <h3 id="qa-title">Ask your year</h3>
+          <form id="qa-form" class="qa-form" novalidate>
+            <label class="field" for="qa-input">
+              <span class="field__label">Your question</span>
+              <input id="qa-input" class="input" type="text" name="question" autocomplete="off"
+                placeholder="Which months drained me most, and why?" aria-describedby="qa-hint">
+            </label>
+            <p id="qa-hint" class="field__hint">Offline intent engine works with zero API key. With a Gemini key in memory, answers are enhanced and still cite evidence IDs.</p>
+            <button type="submit" id="qa-submit" class="btn btn--primary">Ask</button>
+          </form>
+
+          <div id="qa-suggestions" class="suggestion-row" aria-label="Suggested questions"></div>
+
+          <div id="qa-answer" class="answer-box" role="region" aria-label="Answer" aria-live="polite">
+            <p class="empty-state">Ask a question or pick a suggestion to see an evidence-cited answer.</p>
+          </div>
+        </article>
+
+        <article class="card" aria-labelledby="challenge-title">
+          <h3 id="challenge-title">Challenge &amp; reshape</h3>
+          <p class="field__hint">Disagree excludes an insight from your next-year plan. Add Context annotates it. Adjust Weight changes its priority (0.25×–3×).</p>
+          <div id="challenge-list" class="challenge-list" aria-live="polite"></div>
+          <div class="button-row">
+            <button type="button" id="btn-reset-challenges" class="btn btn--ghost">Reset all challenges</button>
+          </div>
+        </article>
+      </div>
+
+      <article class="card card--wide" aria-labelledby="synthesis-title">
+        <h3 id="synthesis-title">Live synthesis</h3>
+        <div id="synthesis-output" class="synthesis-box" role="status" aria-live="polite"></div>
+      </article>
+    </section>
+
+    <!-- Panel 4: Next-Year Plan -->
+    <section class="panel" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan" tabindex="0" hidden>
+      <div class="panel__header">
+        <h2>Next-Year Plan</h2>
+        <p class="panel__lead">A realistic, paced plan built only from accepted insights. Disagreed insights are excluded; Thin Evidence items stay experiments.</p>
+      </div>
+
+      <div class="card plan-controls">
+        <label class="field" for="plan-effort-limit">
+          <span class="field__label">Weekly effort limit (hours)</span>
+          <input id="plan-effort-limit" class="input input--narrow" type="number" inputmode="numeric" min="1" max="60" step="0.5" value="10">
+        </label>
+        <label class="field" for="plan-next-year">
+          <span class="field__label">Plan year</span>
+          <input id="plan-next-year" class="input input--narrow" type="number" inputmode="numeric" min="2024" max="2100" value="2025">
+        </label>
+        <button type="button" id="btn-generate-plan" class="btn btn--primary">Generate plan</button>
+      </div>
+
+      <div id="plan-summary" class="plan-summary" role="status" aria-live="polite"></div>
+
+      <div id="plan-buckets" class="plan-grid" aria-live="polite"></div>
+
+      <article class="card card--wide" aria-labelledby="quarters-title">
+        <h3 id="quarters-title">Quarterly milestones</h3>
+        <div id="plan-quarters" class="quarters-grid" aria-live="polite"></div>
+      </article>
+
+      <div class="grid grid--2">
+        <article class="card" aria-labelledby="guardrails-title">
+          <h3 id="guardrails-title">Guardrails</h3>
+          <ul id="plan-guardrails" class="guardrails"></ul>
+        </article>
+        <article class="card" aria-labelledby="excluded-title">
+          <h3 id="excluded-title">Excluded insights</h3>
+          <div id="plan-excluded" class="excluded-list" aria-live="polite"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Panel 5: Shareable Story -->
+    <section class="panel" id="panel-story" role="tabpanel" aria-labelledby="tab-story" tabindex="0" hidden>
+      <div class="panel__header">
+        <h2>Shareable Story</h2>
+        <p class="panel__lead">A clean Year-in-Review card and Markdown export. Everything marked Private is strictly stripped, with a live Redaction Audit.</p>
+      </div>
+
+      <div class="story-controls card">
+        <label class="field" for="story-title">
+          <span class="field__label">Story title (optional)</span>
+          <input id="story-title" class="input" type="text" placeholder="My 2024 Year in Review" maxlength="120">
+        </label>
+        <label class="field" for="story-narrative">
+          <span class="field__label">Short intro (optional, becomes public)</span>
+          <input id="story-narrative" class="input" type="text" placeholder="A line about the year you want to share" maxlength="280">
+        </label>
+        <div class="button-row">
+          <button type="button" id="btn-build-story" class="btn btn--primary">Build privacy-safe story</button>
+          <button type="button" id="btn-copy-story" class="btn btn--secondary">Copy Markdown</button>
+          <button type="button" id="btn-download-story" class="btn btn--ghost">Download .md</button>
+          <button type="button" id="btn-print-story" class="btn btn--ghost">Print / Save PDF</button>
+        </div>
+        <div id="story-audit" class="audit-box audit-box--strong" role="status" aria-live="polite">
+          <span class="badge badge--private">Redaction Audit</span>
+          <span>No story generated yet. Private entries removed: 0.</span>
+        </div>
+        <div id="story-feedback" class="feedback" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="grid grid--2 story-grid">
+        <article class="card" aria-labelledby="story-preview-title">
+          <h3 id="story-preview-title">Story card preview</h3>
+          <div id="story-preview" class="story-preview" aria-live="polite">
+            <p class="empty-state">Build the story to preview the printable card here.</p>
+          </div>
+        </article>
+
+        <article class="card" aria-labelledby="story-markdown-title">
+          <h3 id="story-markdown-title">Copyable Markdown</h3>
+          <label class="sr-only" for="story-markdown">Generated Markdown story</label>
+          <textarea id="story-markdown" class="input input--textarea input--mono" rows="18" readonly placeholder="Your privacy-safe Markdown story will appear here."></textarea>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <p>YearLens Studio runs 100% locally. Your Gemini API key lives only in page memory and is never saved or exported.</p>
+  </footer>
+
+  <!-- API key modal (memory-only) -->
+  <dialog id="api-key-dialog" class="modal" aria-labelledby="api-key-dialog-title" aria-describedby="api-key-dialog-desc">
+    <form method="dialog" class="modal__card" id="api-key-form">
+      <header class="modal__header">
+        <h2 id="api-key-dialog-title">Gemini API Key (memory-only)</h2>
+        <button type="button" id="api-key-close" class="btn btn--ghost btn--icon" aria-label="Close API key dialog">✕</button>
+      </header>
+      <p id="api-key-dialog-desc" class="field__hint">
+        Optional. The key is kept only in this page's memory for the current session. It is never written to localStorage, sessionStorage, exported files, or the Shareable Story. Closing or refreshing the tab forgets it.
+      </p>
+      <label class="field" for="api-key-input">
+        <span class="field__label">API key</span>
+        <input id="api-key-input" class="input" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your Gemini API key">
+      </label>
+      <p id="api-key-status" class="key-status" role="status" aria-live="polite">No key configured — offline heuristic engine active.</p>
+      <div class="button-row">
+        <button type="button" id="api-key-save" class="btn btn--primary">Save key in memory</button>
+        <button type="button" id="api-key-clear" class="btn btn--ghost">Clear key</button>
+      </div>
+      <p class="field__hint">Model: <code>gemini-2.0-flash</code>. When a key is set, questions and public-only evidence digests are sent to Google's Gemini API. Private entries are excluded by default.</p>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
